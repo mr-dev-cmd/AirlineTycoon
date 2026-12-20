@@ -5,10 +5,28 @@
 #include "defines.h"
 #include "StdRaum.h"
 
+#include <vector>
+
 /////////////////////////////////////////////////////////////////////////////
 // AirportView window
 
 class AirportView : public CStdRaum {
+    struct TakeoffAnimation {
+        SLONG PlayerNum{};
+        SLONG PlaneNum{};
+        CString PlaneName;
+        SLONG Startdate{};
+        SLONG Startzeit{};
+        SLONG TargetX{};
+        ULONG TypeId{static_cast<ULONG>(-1)};
+        CXPlane XPlane;
+        XY Position;
+        bool TaxiToRunway{false};
+        bool Finished{false};
+    };
+
+    std::vector<TakeoffAnimation> TakeoffAnimations;
+
     // Construction
   public:
     AirportView(BOOL bHandy, ULONG PlayerNum);
@@ -27,6 +45,9 @@ class AirportView : public CStdRaum {
     // Operations
   public:
     void AnnouceTipDataUpdate(SLONG TipType);
+    void ContinueTakeoffAnimation(SLONG PlayerNum, SLONG PlaneNum, const CString &PlaneName, SLONG Startdate, SLONG Startzeit, SLONG Ort,
+                                  SLONG TargetX, XY Position);
+    void StepTakeoffAnimations();
     void ReloadBitmaps(void);                  // Lädt alle Bitmaps erneut
     void FocusCameraOnPos(XY Pos, BOOL Speed); // Setzt die aktuelle Kameraposition
     void CenterCameraOnPlayer(void);

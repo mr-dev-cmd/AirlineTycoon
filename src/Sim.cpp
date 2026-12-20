@@ -2,6 +2,7 @@
 // Sim.cpp : Routinen zur allgemeinen Simulationsverwaltung:
 //============================================================================================
 #include "AtNet.h"
+#include "AirportView.h"
 #include "AutoLobby.h"
 #include "NetTrace.h"
 #include "BotHelper.h"
@@ -1354,13 +1355,14 @@ void SIM::DoTimeStep() {
 
     Minute = GetMinute();
 
-    /* Departures from a home airport gate: the plane starts taxiing at xx:55 (CPlane::DoOneStep). The
-       taxi and takeoff animation runs per frame, so its end falls on a different game time on every
-       peer. Book the flight at xx:55 and put the plane into the air at the full hour instead, for all
-       players in the same order, so that every peer books the same flights at the same time. */
+    /* Book departures at xx:55 and put planes in the air at the full hour so peers
+       agree on the game state. The local AirportView continues its cosmetic animation. */
     if ((Minute >= 55 && OldMinute < 55) || Minute < OldMinute) {
         const bool bBook = (Minute >= 55);
         const SLONG Now = Date * 24 + GetHour();
+        auto *qAirportView = localPlayer >= 0 && localPlayer < Players.AnzPlayers()
+                                 ? dynamic_cast<AirportView *>(Players.Players[localPlayer].LocationWin)
+                                 : nullptr;
 
         for (c = 0; c < Players.AnzPlayers(); c++) {
             for (d = 0; d < Players.Players[c].Planes.AnzEntries(); d++) {
@@ -1383,6 +1385,10 @@ void SIM::DoTimeStep() {
                         qFPE.BookFlight(&qPlane, c);
                     }
                     if (!bBook) {
+                        if (qAirportView != nullptr && qFPE.VonCity == static_cast<ULONG>(HomeAirportId)) {
+                            qAirportView->ContinueTakeoffAnimation(c, d, qPlane.Name, qFPE.Startdate, qFPE.Startzeit, qPlane.Ort,
+                                                                   qPlane.TargetX, qPlane.AirportPos);
+                        }
                         qPlane.Ort = -5;
                     }
                 }

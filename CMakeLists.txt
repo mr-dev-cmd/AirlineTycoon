@@ -47,7 +47,11 @@ if (WIN32)
         execute_process(
             COMMAND powershell -ExecutionPolicy Bypass -File ${CMAKE_MODULE_PATH}/dl-sdl2.ps1
             WORKING_DIRECTORY ${CMAKE_MODULE_PATH}
+            RESULT_VARIABLE SDL2_DOWNLOAD_RESULT
         )
+        if(NOT SDL2_DOWNLOAD_RESULT EQUAL 0)
+            message(FATAL_ERROR "Failed to download or extract SDL2 dependencies (exit code: ${SDL2_DOWNLOAD_RESULT}).")
+        endif()
     endif()
 
     # Copy SDL dependencies

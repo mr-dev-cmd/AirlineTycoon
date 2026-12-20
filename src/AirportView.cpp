@@ -109,6 +109,56 @@ AirportView::~AirportView() {
     gShowCursorFeet = -1;
 }
 
+void AirportView::ContinueTakeoffAnimation(SLONG PlayerNum, SLONG PlaneNum, const CString &PlaneName, SLONG Startdate, SLONG Startzeit, SLONG Ort,
+                                          SLONG TargetX, XY Position) {
+    if (Position.y < -30) {
+        return;
+    }
+
+    for (const TakeoffAnimation &animation : TakeoffAnimations) {
+        if (animation.PlayerNum == PlayerNum && animation.PlaneNum == PlaneNum && animation.PlaneName == PlaneName &&
+            animation.Startdate == Startdate && animation.Startzeit == Startzeit) {
+            return;
+        }
+    }
+
+    const CPlane &plane = Sim.Players.Players[PlayerNum].Planes[PlaneNum];
+    TakeoffAnimations.push_back({PlayerNum, PlaneNum, PlaneName, Startdate, Startzeit, TargetX, plane.TypeId, plane.XPlane, Position, Ort == -3,
+                                 false});
+}
+
+void AirportView::StepTakeoffAnimations() {
+    for (SLONG a = static_cast<SLONG>(TakeoffAnimations.size()) - 1; a >= 0; a--) {
+        if (TakeoffAnimations[static_cast<std::size_t>(a)].Finished) {
+            TakeoffAnimations.erase(TakeoffAnimations.begin() + a);
+        }
+    }
+
+    for (TakeoffAnimation &animation : TakeoffAnimations) {
+        if (animation.TaxiToRunway) {
+            const SLONG Speed = max(3, min(10, abs(animation.Position.x - animation.TargetX) / 30));
+            animation.Position.x -= Speed;
+            animation.Position.y = 190;
+            if (animation.Position.x < Airport.LeftEnd - 180) {
+                animation.Position = XY(-40, 26 + 18);
+                animation.TaxiToRunway = false;
+            }
+        } else {
+            if (animation.Position.y < -30) {
+                animation.Finished = true;
+                continue;
+            }
+            animation.Position.x += 7;
+            if (animation.Position.x * 2 > (Airport.LeftEnd + Airport.RightEnd * 3) / 4 && (animation.Position.x & 1) == 0) {
+                animation.Position.y--;
+            }
+            if (animation.Position.y < -30) {
+                animation.Finished = true;
+            }
+        }
+    }
+}
+
 //--------------------------------------------------------------------------------------------
 // Lädt die Bitmap neu:
 //--------------------------------------------------------------------------------------------
@@ -832,6 +882,28 @@ void AirportView::OnPaint() {
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+
+                for (TakeoffAnimation &animation : TakeoffAnimations) {
+                    if (animation.Finished) {
+                        continue;
+                    }
+
+                    if (animation.TaxiToRunway) {
+                        if (animation.TypeId != -1) {
+                            PlaneTypes.BlitPlaneAt(PrimaryBm, animation.TypeId, 2,
+                                                   animation.Position - XY(ViewPos.x, ViewPos.y - 5), animation.PlayerNum);
+                        } else {
+                            animation.XPlane.BlitPlaneAt(PrimaryBm, 2, animation.Position - XY(ViewPos.x, ViewPos.y - 5), animation.PlayerNum);
+                        }
+                    } else {
+                        if (animation.TypeId != -1) {
+                            PlaneTypes.BlitPlaneAt(PrimaryBm, animation.TypeId, 1,
+                                                   animation.Position - XY(ViewPos.x / 2, 0) + XY(0, 14), animation.PlayerNum);
+                        } else {
+                            animation.XPlane.BlitPlaneAt(PrimaryBm, 1, animation.Position - XY(ViewPos.x, ViewPos.y - 5), animation.PlayerNum);
                         }
                     }
                 }

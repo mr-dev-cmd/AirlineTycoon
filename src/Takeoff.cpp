@@ -2076,6 +2076,11 @@ void CTakeOffApp::GameLoop(void * /*unused*/) {
                                     } else {
                                         SkipPlaneCalculation--;
                                     }
+                                    if (Sim.localPlayer >= 0 && Sim.localPlayer < Sim.Players.AnzPlayers()) {
+                                        if (auto *qAirportView = dynamic_cast<AirportView *>(Sim.Players.Players[Sim.localPlayer].LocationWin)) {
+                                            qAirportView->StepTakeoffAnimations();
+                                        }
+                                    }
                                 }
 
                                 if (LastAnzPlanesOnScreen < AnzPlanesOnScreen) {

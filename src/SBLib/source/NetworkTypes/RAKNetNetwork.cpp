@@ -126,23 +126,38 @@ class UDPCallbacks : public UDPProxyClientResultHandler {
 
     const char *proxyIPAddress{};
     int port{};
+    SystemAddress proxyAddress = UNASSIGNED_SYSTEM_ADDRESS;
 
-    RAKNetNetwork *parent;
+    void ConnectToProxy(const char *ip, unsigned short proxyPort, UDPProxyClient *proxyClientPlugin) {
+        proxyIPAddress = ip;
+        port = proxyPort;
+        proxyAddress = SystemAddress(ip, proxyPort);
+        const ConnectionAttemptResult result = proxyClientPlugin->GetRakPeerInterface()->Connect(ip, proxyPort, nullptr, 0);
+        if (result == CONNECTION_ATTEMPT_STARTED || result == CONNECTION_ATTEMPT_ALREADY_IN_PROGRESS) {
+            state = State::Connecting;
+        } else if (result == ALREADY_CONNECTED_TO_ENDPOINT) {
+            state = State::Succeeded;
+        } else {
+            AT_Log("UDP proxy Connect(%s:%u) failed to start, RakNet result: %d", ip, proxyPort, result);
+            state = State::Failed;
+        }
+    }
+
+    bool IsProxyAddress(SystemAddress address) const { return proxyAddress != UNASSIGNED_SYSTEM_ADDRESS && address == proxyAddress; }
 
     void OnForwardingSuccess(const char *proxyIPAddress, unsigned short proxyPort, SystemAddress proxyCoordinator, SystemAddress sourceAddress,
                              SystemAddress targetAddress, RakNetGUID targetGuid, RakNet::UDPProxyClient *proxyClientPlugin) override {
         AT_Log("UDP Forward was a success, now running with udp proxy to: %s:%d...\n", proxyIPAddress, proxyPort);
 
-        this->proxyIPAddress = proxyIPAddress;
-        this->port = proxyPort;
-        RakPeerInterface *const peer = proxyClientPlugin->GetRakPeerInterface();
-        peer->Connect(proxyIPAddress, proxyPort, 0, 0);
-        parent->AwaitConnection(peer);
-        state = State::Succeeded;
+        ConnectToProxy(proxyIPAddress, proxyPort, proxyClientPlugin);
     }
     void OnForwardingNotification(const char *proxyIPAddress, unsigned short proxyPort, SystemAddress proxyCoordinator, SystemAddress sourceAddress,
                                   SystemAddress targetAddress, RakNetGUID targetGuid, RakNet::UDPProxyClient *proxyClientPlugin) override {
-        AT_Log("Recieved OnForwardingNotification...\n");
+        /* UDPProxyClient has already pinged this relay before invoking the notification,
+           opening the target's NAT mapping. Only the requesting peer connects to the relay;
+           if both peers Connect() to the same relay endpoint, RakNet reports
+           ID_ALREADY_CONNECTED because both are represented by that same address. */
+        AT_Log("Received UDP proxy notification for %s:%u; relay mapping opened", proxyIPAddress, proxyPort);
     }
     void OnNoServersOnline(SystemAddress proxyCoordinator, SystemAddress sourceAddress, SystemAddress targetAddress, RakNetGUID targetGuid,
                            RakNet::UDPProxyClient *proxyClientPlugin) override {
@@ -165,7 +180,7 @@ class UDPCallbacks : public UDPProxyClientResultHandler {
         state = State::Connecting;
     }
 
-    explicit UDPCallbacks(RAKNetNetwork *parentNetwork) : parent(parentNetwork) {}
+    UDPCallbacks() = default;
 };
 
 /* Registers a peer, or refreshes its GUID if it is already known. Two clients that learn about
@@ -242,21 +257,45 @@ bool RAKNetNetwork::Connect(const char *host) {
         RakNetGUID gameHost = RakNetGUID();
         gameHost.FromString(host);
 
+        // The same UDP callback handler serves every peer in the mesh. Clear the last
+        // peer's proxy result before starting another punchthrough/proxy attempt, or a
+        // previous Succeeded state makes HandleNetMessages return immediately here.
+        if (mUdpCallbackHandler != nullptr) {
+            mUdpCallbackHandler->state = UDPCallbacks::State::Connecting;
+            mUdpCallbackHandler->proxyIPAddress = nullptr;
+            mUdpCallbackHandler->port = 0;
+            mUdpCallbackHandler->proxyAddress = UNASSIGNED_SYSTEM_ADDRESS;
+        }
+
         this->mState = SBSessionEnum::SBNETWORK_SESSION_CLIENT;
 
         AT_Log("Opening NAT to %s\n", host);
         mNATPlugin->OpenNAT(gameHost, SystemAddress(mMasterServerAddress->c_str(), mMasterServerPort));
 
-        bool failed = false;
-        failed |= !HandleNetMessages(mServerBrowserPeer, MAX_TIMEOUT, [&](const Packet *packet, bool *shouldExit) {
+        bool proxyRequested = false;
+        bool connected = false;
+        const auto requestProxy = [&]() {
+            if (proxyRequested)
+                return true;
+            proxyRequested = true;
+            mNATPlugin->Clear();
+            AT_Log("Starting UDP proxy fallback for peer %s", host);
+            if (!ConnectToUDP(gameHost)) {
+                AT_Log("UDP proxy request was not sent; check the coordinator connection and target GUID");
+                mUdpCallbackHandler->state = UDPCallbacks::State::Failed;
+                return false;
+            }
+            return true;
+        };
+
+        const auto processConnectionPackets = [&](const Packet *packet, bool *shouldExit) {
             if (mUdpCallbackHandler->state == UDPCallbacks::State::Succeeded) {
                 AT_Log("UDP Proxy established!");
+                connected = true;
                 *shouldExit = true;
-                failed = false;
                 return true;
             } else if (mUdpCallbackHandler->state == UDPCallbacks::State::Failed) {
                 *shouldExit = true;
-                failed = true;
                 return true;
             }
 
@@ -287,13 +326,8 @@ bool RAKNetNetwork::Connect(const char *host) {
                     break;
                 }
 
-                mNATPlugin->Clear();
-
-                if (packet->data[0] == ID_NAT_PUNCHTHROUGH_FAILED) {
-                    AT_Log("Now trying UDP Client connection...");
-                    ConnectToUDP(gameHost);
-                }
-
+                AT_Log("NAT connection failed; trying UDP proxy fallback");
+                requestProxy();
                 *shouldExit = false;
                 return true;
             } else if (packet->data[0] == ID_NAT_PUNCHTHROUGH_SUCCEEDED) {
@@ -309,17 +343,48 @@ bool RAKNetNetwork::Connect(const char *host) {
                 host = packet->systemAddress.ToString(false);
                 port = packet->systemAddress.GetPort();
 
-                mMaster->Connect(host, port, nullptr, 0);
+                const ConnectionAttemptResult attempt = mMaster->Connect(host, port, nullptr, 0);
+                if (attempt == CONNECTION_ATTEMPT_STARTED || attempt == CONNECTION_ATTEMPT_ALREADY_IN_PROGRESS ||
+                    attempt == ALREADY_CONNECTED_TO_ENDPOINT) {
+                    connected = AwaitConnection(mMaster);
+                }
+                if (!connected) {
+                    AT_Log("Direct NAT connection did not complete; trying UDP proxy fallback");
+                    requestProxy();
+                }
+                *shouldExit = connected;
+                return true;
+            }
 
+            if (packet->data[0] == ID_CONNECTION_REQUEST_ACCEPTED && mUdpCallbackHandler->IsProxyAddress(packet->systemAddress)) {
+                CheckConnectionPacket(const_cast<Packet *>(packet), mMaster, true);
+                mUdpCallbackHandler->state = UDPCallbacks::State::Succeeded;
+                connected = true;
                 *shouldExit = true;
-                failed = AwaitConnection(mMaster);
+                return true;
+            }
+
+            if (packet->data[0] == ID_CONNECTION_ATTEMPT_FAILED && mUdpCallbackHandler->IsProxyAddress(packet->systemAddress)) {
+                AT_Log("RakNet connection to UDP proxy failed");
+                mUdpCallbackHandler->state = UDPCallbacks::State::Failed;
+                *shouldExit = true;
                 return true;
             }
 
             return false;
-        });
+        };
 
-        return failed;
+        const bool natWaitCompleted = HandleNetMessages(mServerBrowserPeer, MAX_TIMEOUT, processConnectionPackets);
+        if (!natWaitCompleted && !proxyRequested && mUdpCallbackHandler->state == UDPCallbacks::State::Connecting) {
+            AT_Log("NAT punchthrough timed out; trying UDP proxy fallback");
+            requestProxy();
+        }
+
+        if (!connected && mUdpCallbackHandler->state == UDPCallbacks::State::Connecting && proxyRequested) {
+            HandleNetMessages(mServerBrowserPeer, MAX_TIMEOUT, processConnectionPackets);
+        }
+
+        return connected;
     } else {
         RakNet::SocketDescriptor sd(0, nullptr);
 
@@ -516,6 +581,9 @@ bool RAKNetNetwork::Receive(UBYTE **buffer, ULONG &size) {
             return false;
 
         switch (p->data[0]) {
+        case ID_UNCONNECTED_PONG:
+            // UDPProxyClient uses this reply to open the target-side NAT mapping.
+            break;
         case ID_DISCONNECTION_NOTIFICATION:
         case ID_CONNECTION_LOST: {
             AT_Log("RECEIVED: SBNETWORK_DISCONNECT - reason: %d", p->data[0]);
@@ -546,7 +614,7 @@ bool RAKNetNetwork::Receive(UBYTE **buffer, ULONG &size) {
                 mPlayers.RemoveLastAccessed();
                 delete disconnectedPlayer;
             }
-            if (mState != SBSessionEnum::SBNETWORK_SESSION_MASTER && *mHost == p->guid) { // The server disconnected
+            if (mState != SBSessionEnum::SBNETWORK_SESSION_MASTER && mHost != nullptr && *mHost == p->guid) { // The server disconnected
                 isHostMigrating = true;
             }
             mMaster->DeallocatePacket(p);
@@ -686,8 +754,10 @@ int RAKNetNetwork::CheckConnectionPacket(Packet *p, RakPeerInterface *peerInterf
         data.Write((char)SBEventEnum::SBNETWORK_ESTABLISH_CONNECTION);
         data.Write(mLocalID);
 
-        if (isAnotherPeer == false)
+        if (isAnotherPeer == false) {
+            delete mHost;
             mHost = new RakNet::RakNetGUID(p->guid); // Only set the host guid if we are actually connecting to the host
+        }
 
         mState = SBSessionEnum::SBNETWORK_SESSION_CLIENT;
         AT_Log("Connect(..) successful. We (%s) are now sending our ID: %d", mMaster->GetMyGUID().ToString(), mLocalID);
@@ -806,7 +876,7 @@ bool RAKNetNetwork::ConnectToMasterServer() {
 
     /*UDP PROXY*/
     mServerBrowserPeer->AttachPlugin(mUdpClient);
-    this->mUdpCallbackHandler = new UDPCallbacks(this);
+    this->mUdpCallbackHandler = new UDPCallbacks();
     mUdpClient->SetResultHandler(mUdpCallbackHandler);
 
     /*ROOMS*/
@@ -981,6 +1051,9 @@ bool RAKNetNetwork::JoinSession(const SBStr &session, SBStr nickname) {
     strcpy(info->sessionName, session.c_str());
     info->address = mRoomCallbacks->joinedRoom.roomDescriptor.roomMemberList[0].guid;
 
+    delete mHost;
+    mHost = new RakNet::RakNetGUID(info->address);
+
     mSessionInfo = info;
 
     // while (true) {
@@ -1008,10 +1081,14 @@ bool RAKNetNetwork::JoinSession(const SBStr &session, SBStr nickname) {
     }
 
     /* Initiate the connection, allocating the two channels 0 and 1. */
-    if (Connect(mSessionInfo->address.ToString())) {
-        mState = SBSessionEnum::SBNETWORK_SESSION_CLIENT;
+    if (!Connect(mSessionInfo->address.ToString())) {
+        AT_Log("Failed to establish a game connection to the room host");
+        DisplayBroadcastMessage("Could not connect to the session host");
+        mState = SBSessionEnum::SBNETWORK_SESSION_FINISHED;
+        return false;
     }
 
+    mState = SBSessionEnum::SBNETWORK_SESSION_CLIENT;
     return true;
 }
 
