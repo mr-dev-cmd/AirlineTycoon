@@ -6,7 +6,7 @@
 #define IDR_ATICON 999
 #define IDR_MAINFRAME1 1000
 
-#define FILE_VERSION 1, 9, 2, 0
+#define FILE_VERSION 1, 9, 2, 1
 #ifdef _DEBUG
     #define FILE_VERSION_STRING "1.9.2.0 (Debug)"
 #else
