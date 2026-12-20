@@ -15,7 +15,7 @@ class CVideo : public CStdRaum {
     SBBM Bitmap;
 
     SLONG FrameNum;
-    DWORD FrameNext;
+    Uint64 FrameNext;
     unsigned long Width{};
     unsigned long Height{};
     unsigned char Scale{};

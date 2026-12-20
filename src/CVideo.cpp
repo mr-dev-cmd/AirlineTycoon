@@ -6,6 +6,7 @@
 #include "Proto.h"
 
 #include <cmath>
+#include <SDL_timer.h>
 #include <smacker.h>
 
 #ifdef _DEBUG
@@ -120,10 +121,16 @@ void CVideo::DoFrame(BOOL isFirst) {
 
     CalculatePalettemapper(smk_get_palette(pSmack), Bitmap.pBitmap->GetPixelFormat()->palette);
 
-    const DWORD now = AtGetTime();
+    const Uint64 now = SDL_GetPerformanceCounter();
     DOUBLE usf = 0;
     smk_info_all(pSmack, nullptr, nullptr, &usf);
-    FrameNext = now + static_cast<DWORD>(usf / 1000.0);
+    const Uint64 frameDuration = static_cast<Uint64>(usf * SDL_GetPerformanceFrequency() / 1000000.0);
+    if (isFirst != 0) {
+        FrameNext = now + frameDuration;
+    } else {
+        // Keep the original frame cadence instead of adding decode time to every interval.
+        FrameNext += frameDuration;
+    }
 }
 
 void CVideo::DoAudio() const { SDL_QueueAudio(audioDevice, smk_get_audio(pSmack, 0), smk_get_audio_size(pSmack, 0)); }
@@ -145,7 +152,7 @@ void CVideo::OnPaint() {
     // Die Standard Paint-Sachen kann der Basisraum erledigen
     CStdRaum::OnPaint();
 
-    if (AtGetTime() >= FrameNext && State == SMK_MORE) {
+    if (SDL_GetPerformanceCounter() >= FrameNext && State == SMK_MORE) {
         DoFrame();
         DoAudio();
     }

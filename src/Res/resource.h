@@ -6,11 +6,11 @@
 #define IDR_ATICON 999
 #define IDR_MAINFRAME1 1000
 
-#define FILE_VERSION 1, 9, 2, 1
+#define FILE_VERSION 1, 9, 2, 2
 #ifdef _DEBUG
-    #define FILE_VERSION_STRING "1.9.2.0 (Debug)"
+    #define FILE_VERSION_STRING "1.9.2.2 (Debug)"
 #else
-    #define FILE_VERSION_STRING "1.9.2.0"
+    #define FILE_VERSION_STRING "1.9.2.2"
 #endif
 
 // Next default values for new objects
