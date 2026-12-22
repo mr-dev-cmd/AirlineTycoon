@@ -809,6 +809,7 @@ void Options::OnLButtonDown(UINT /*nFlags*/, CPoint point) {
         case 5: // Laden:
             if (Line == 15) {
                 if (NewgameWantsToLoad != 0) {
+                    NewgameWantsToLoad = FALSE;
                     gNetworkSavegameLoading = -1;
                     KlackerTafel.Warp();
                     FrameWnd->Invalidate();
@@ -926,6 +927,8 @@ void Options::OnLButtonDown(UINT /*nFlags*/, CPoint point) {
 
                 Sim.Gamestate = GAMESTATE_BOOT;
                 if (NewgameToOptions != 0) {
+                    NewgameWantsToLoad = FALSE;
+                    gNetworkSavegameLoading = -1;
                     KeepRoomLib();
                 }
             }
