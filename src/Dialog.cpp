@@ -3472,16 +3472,14 @@ BOOL CStdRaum::PreLButtonDown(CPoint point) {
                     Sim.Players.Players[DialogPar1].ImageGotWorse = FALSE;
                     TmpStr += bprintf(DialogTexte.GetS(TOKEN_BOSS, 2020 * 10 + rand() % 3)) + Space;
                 } else {
-                    if (Sim.Players.Players[DialogPar1].Image < -100) {
-                        TmpStr += bprintf(DialogTexte.GetS(TOKEN_BOSS, 2021 * 10 + rand() % 3)) + Space;
-                    } else if (Sim.Players.Players[DialogPar1].Image < -400) {
+                    if (Sim.Players.Players[DialogPar1].Image < -400) {
                         TmpStr += bprintf(DialogTexte.GetS(TOKEN_BOSS, 2022 * 10 + rand() % 2)) + Space;
-                    } else if (Sim.Players.Players[DialogPar1].Image < -990) {
-                        TmpStr += bprintf(DialogTexte.GetS(TOKEN_BOSS, 2023 * 10 + rand() % 2)) + Space;
+                    } else if (Sim.Players.Players[DialogPar1].Image < -100) {
+                        TmpStr += bprintf(DialogTexte.GetS(TOKEN_BOSS, 2021 * 10 + rand() % 3)) + Space;
                     } else if (Sim.Players.Players[DialogPar1].Image > 500) {
                         TmpStr += bprintf(DialogTexte.GetS(TOKEN_BOSS, 2026 * 10 + rand() % 5)) + Space;
                     } else if (Sim.Players.Players[DialogPar1].Image > 100) {
-                        TmpStr += bprintf(DialogTexte.GetS(TOKEN_BOSS, 2025 * 10 + rand() % 8)) + Space;
+                        TmpStr += bprintf(DialogTexte.GetS(TOKEN_BOSS, 2025 * 10 + rand() % 7 + 1)) + Space;
                     } else {
                         TmpStr += bprintf(DialogTexte.GetS(TOKEN_BOSS, 2024 * 10 + rand() % 10)) + Space;
                     }
