@@ -16,7 +16,6 @@ target_include_directories(SBLib PUBLIC libs)
 add_library (SBLibNet
     source/Network.cpp
     source/NetworkTypes/RAKNetNetwork.cpp
-    source/NetworkTypes/ENetNetwork.cpp
     libs/rooms-plugin/IntervalTimer.cpp
     libs/rooms-plugin/ProfanityFilter.cpp
     libs/rooms-plugin/RoomsContainer.cpp
@@ -28,7 +27,7 @@ target_include_directories(SBLibNet PUBLIC include)
 target_include_directories(SBLibNet PUBLIC libs)
 
 target_link_libraries(SBLibNet
-    PUBLIC raknet enet
+    PUBLIC raknet
     PRIVATE
     # no strict compiler warnings for network code enabled yet
     SDL2::SDL2

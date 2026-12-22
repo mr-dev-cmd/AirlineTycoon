@@ -1910,7 +1910,7 @@ void NewGamePopup::OnLButtonDown(UINT nFlags, CPoint point) {
                     return;
                 }
 
-                if (id == SBProviderEnum::SBNETWORK_ENET || id == SBProviderEnum::SBNETWORK_RAKNET_NAT_JOIN) {
+                if (id == SBProviderEnum::SBNETWORK_RAKNET_NAT_JOIN) {
                     Sim.bIsHost = FALSE;
                     PageNum = PAGE_TYPE::MULTIPLAYER_SELECT_SESSION;
                     RefreshKlackerField();
