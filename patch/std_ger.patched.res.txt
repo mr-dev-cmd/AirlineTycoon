@@ -1643,3 +1643,314 @@
   O::Choose bot level
   S::Choose bot level
   D::Computerstufe auswählen
+>NewG
+>>0006000
+  B::Free game
+  E::Free game
+  F::Jeu libre
+  I::Free game
+  N::Free game
+  O::Free game
+  S::Free game
+  D::FREIES SPIEL
+>NewG
+>>0006001
+  B::2500 passengers
+  E::2500 passengers
+  F::2500 passagers
+  I::2500 passengers
+  N::2500 passengers
+  O::2500 passengers
+  S::2500 passengers
+  D::JETZT GEHTS LOS
+>NewG
+>>0006002
+  B::Earn $2.5 million
+  E::Earn $2.5 million
+  F::Gagner 2,5 millions
+  I::Earn $2.5 million
+  N::Earn $2.5 million
+  O::Earn $2.5 million
+  S::Earn $2.5 million
+  D::ERSTE PROBLEME
+>NewG
+>>0006003
+  B::6 routes
+  E::6 routes
+  F::6 lignes
+  I::6 routes
+  N::6 routes
+  O::6 routes
+  S::6 routes
+  D::NEW YORK, RIO, TOKYO
+>NewG
+>>0006004
+  B::Best image
+  E::Best image
+  F::Meilleure image
+  I::Best image
+  N::Best image
+  O::Best image
+  S::Best image
+  D::DER ERSTE TYCOON
+>NewG
+>>0006005
+  B::Build the rocket
+  E::Build the rocket
+  F::Construire la fusée
+  I::Build the rocket
+  N::Build the rocket
+  O::Build the rocket
+  S::Build the rocket
+  D::DIE LETZTE GRENZE
+>NewG
+>>0006006
+  B::Rescue bankrupt airline
+  E::Rescue bankrupt airline
+  F::Sauver une compagnie
+  I::Rescue bankrupt airline
+  N::Rescue bankrupt airline
+  O::Rescue bankrupt airline
+  S::Rescue bankrupt airline
+  D::AM RAND DES KONKURS
+>NewG
+>>0006007
+  B::Cargo tonnage
+  E::Cargo tonnage
+  F::Tonnage de fret
+  I::Cargo tonnage
+  N::Cargo tonnage
+  O::Cargo tonnage
+  S::Cargo tonnage
+  D::FLIEGENDE KISTEN
+>NewG
+>>0006008
+  B::Relief flights
+  E::Relief flights
+  F::Vols humanitaires
+  I::Relief flights
+  N::Relief flights
+  O::Relief flights
+  S::Relief flights
+  D::DAS ERDBEBEN
+>NewG
+>>0006009
+  B::Flight distance
+  E::Flight distance
+  F::Distance parcourue
+  I::Flight distance
+  N::Flight distance
+  O::Flight distance
+  S::Flight distance
+  D::MILES OR MORE
+>NewG
+>>0006010
+  B::Service and luxury
+  E::Service and luxury
+  F::Service et luxe
+  I::Service and luxury
+  N::Service and luxury
+  O::Service and luxury
+  S::Service and luxury
+  D::DAS LUXUS PRINZIP
+>NewG
+>>0006011
+  B::No travel agency
+  E::No travel agency
+  F::Pas d'agence de voyages
+  I::No travel agency
+  N::No travel agency
+  O::No travel agency
+  S::No travel agency
+  D::BANKROTT
+>NewG
+>>0006012
+  B::Repair everything
+  E::Repair everything
+  F::Tout réparer
+  I::Repair everything
+  N::Repair everything
+  O::Repair everything
+  S::Repair everything
+  D::DIE AUFHOLJAGD
+>NewG
+>>0006013
+  B::Share price
+  E::Share price
+  F::Cours de l'action
+  I::Share price
+  N::Share price
+  O::Share price
+  S::Share price
+  D::KURSKORREKTUR
+>NewG
+>>0006014
+  B::Uhrig contracts
+  E::Uhrig contracts
+  F::Contrats Uhrig
+  I::Uhrig contracts
+  N::Uhrig contracts
+  O::Uhrig contracts
+  S::Uhrig contracts
+  D::KEIN ABER!
+>NewG
+>>0006015
+  B::Space station
+  E::Space station
+  F::Station spatiale
+  I::Space station
+  N::Space station
+  O::Space station
+  S::Space station
+  D::HINTER DER LETZTEN
+>NewG
+>>0006016
+  B::Back again
+  E::Back again
+  F::De retour
+  I::Back again
+  N::Back again
+  O::Back again
+  S::Back again
+  D::BACK AGAIN
+>NewG
+>>0006017
+  B::Better safe than sorry
+  E::Better safe than sorry
+  F::Mieux vaut prévenir
+  I::Better safe than sorry
+  N::Better safe than sorry
+  O::Better safe than sorry
+  S::Better safe than sorry
+  D::SICHER IST SICHER
+>NewG
+>>0006018
+  B::Fast and plenty
+  E::Fast and plenty
+  F::Vite et en quantité
+  I::Fast and plenty
+  N::Fast and plenty
+  O::Fast and plenty
+  S::Fast and plenty
+  D::SCHNELL UND VIEL
+>NewG
+>>0006019
+  B::Safety first
+  E::Safety first
+  F::La sécurité avant tout
+  I::Safety first
+  N::Safety first
+  O::Safety first
+  S::Safety first
+  D::SAFETY FIRST
+>NewG
+>>0006020
+  B::Fast and much more
+  E::Fast and much more
+  F::Vite et encore plus
+  I::Fast and much more
+  N::Fast and much more
+  O::Fast and much more
+  S::Fast and much more
+  D::SCHNELL + VIEL MEHR
+>NewG
+>>0006021
+  B::Crisis management
+  E::Crisis management
+  F::Gestion de crise
+  I::Crisis management
+  N::Crisis management
+  O::Crisis management
+  S::Crisis management
+  D::KRISENMANAGEMENT
+>NewG
+>>0006022
+  B::Black Friday
+  E::Black Friday
+  F::Vendredi noir
+  I::Black Friday
+  N::Black Friday
+  O::Black Friday
+  S::Black Friday
+  D::SCHWARZER FREITAG
+>NewG
+>>0006023
+  B::The 3-litre plane
+  E::The 3-litre plane
+  F::L'avion à 3 litres
+  I::The 3-litre plane
+  N::The 3-litre plane
+  O::The 3-litre plane
+  S::The 3-litre plane
+  D::DAS 3 LITER FLUGZEUG
+>NewG
+>>0006024
+  B::The kerosene crisis
+  E::The kerosene crisis
+  F::La crise du kérosène
+  I::The kerosene crisis
+  N::The kerosene crisis
+  O::The kerosene crisis
+  S::The kerosene crisis
+  D::DIE KEROSIN KRISE
+>NewG
+>>0006025
+  B::The Tycoon
+  E::The Tycoon
+  F::Le magnat
+  I::The Tycoon
+  N::The Tycoon
+  O::The Tycoon
+  S::The Tycoon
+  D::DER TYCOON
+
+>NewG
+>>0006026
+  B::Free game
+  E::Free game
+  F::Jeu libre
+  I::Free game
+  N::Free game
+  O::Free game
+  S::Free game
+  D::Freies Spiel
+>NewG
+>>0006027
+  B::Airline Tycoon
+  E::Airline Tycoon
+  F::Airline Tycoon
+  I::Airline Tycoon
+  N::Airline Tycoon
+  O::Airline Tycoon
+  S::Airline Tycoon
+  D::Der Airline Tycoon
+>NewG
+>>0006028
+  B::First Class
+  E::First Class
+  F::First Class
+  I::First Class
+  N::First Class
+  O::First Class
+  S::First Class
+  D::First Class
+>NewG
+>>0006029
+  B::The Evolution
+  E::The Evolution
+  F::L'évolution
+  I::The Evolution
+  N::The Evolution
+  O::The Evolution
+  S::The Evolution
+  D::Die Evolution
+>NewG
+>>0006030
+  B::Mission:
+  E::Mission:
+  F::Mission :
+  I::Missione:
+  N::Missie:
+  O::Missão:
+  S::Misión:
+  D::Mission:

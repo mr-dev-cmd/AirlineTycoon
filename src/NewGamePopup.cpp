@@ -93,14 +93,52 @@ const SLONG MissionValues[] = {
     DIFF_ADDON01, DIFF_ADDON02, DIFF_ADDON03, DIFF_ADDON04, DIFF_ADDON05, DIFF_ADDON06, DIFF_ADDON07, DIFF_ADDON08, DIFF_ADDON09, DIFF_ADDON10,
     DIFF_ATFS01, DIFF_ATFS02, DIFF_ATFS03, DIFF_ATFS04, DIFF_ATFS05, DIFF_ATFS06, DIFF_ATFS07, DIFF_ATFS08, DIFF_ATFS09, DIFF_ATFS10,
 };
-const CString MissionTypes[] = {
-    "Free Game",
-    "Campaign 1: Passengers", "Campaign 2: Money", "Campaign 3: Routes", "Campaign 4: Image", "Campaign 5: Rocket",
-    "Addon 1: Airline rescue", "Addon 2: Cargo", "Addon 3: Relief flights", "Addon 4: Flight distance", "Addon 5: Service/luxury",
-    "Addon 6: No travel agency", "Addon 7: Repair all", "Addon 8: Share price", "Addon 9: Uhrig contracts", "Addon 10: Space station",
-    "ATFS 1: Back again", "ATFS 2: Safety", "ATFS 3: Fast and plenty", "ATFS 4: Safety first", "ATFS 5: Fast and more",
-    "ATFS 6: Crisis", "ATFS 7: Black Friday", "ATFS 8: 3-litre plane", "ATFS 9: Kerosene crisis", "ATFS 10: The Tycoon",
-};
+
+static CString GetNetworkMissionName(SLONG MissionIndex) {
+    if (MissionIndex == 0) {
+        return "";
+    }
+    return StandardTexte.GetS(TOKEN_NEWGAME, 6000 + MissionIndex);
+}
+
+static SLONG GetNetworkCampaignIndex(SLONG MissionIndex) {
+    if (MissionIndex == 0) {
+        return 0;
+    }
+    if (MissionIndex <= 5) {
+        return 1;
+    }
+    if (MissionIndex <= 15) {
+        return 2;
+    }
+    return 3;
+}
+
+static SLONG GetNetworkCampaignStartMissionIndex(SLONG CampaignIndex) {
+    static const SLONG CampaignStarts[] = {0, 1, 6, 16};
+    return CampaignStarts[CampaignIndex];
+}
+
+static SLONG StepNetworkCampaign(SLONG MissionIndex, SLONG Direction) {
+    const SLONG CampaignIndex = (GetNetworkCampaignIndex(MissionIndex) + Direction + 4) % 4;
+    return GetNetworkCampaignStartMissionIndex(CampaignIndex);
+}
+
+static SLONG StepNetworkCampaignMission(SLONG MissionIndex, SLONG Direction) {
+    const SLONG CampaignIndex = GetNetworkCampaignIndex(MissionIndex);
+    const SLONG CampaignStart = GetNetworkCampaignStartMissionIndex(CampaignIndex);
+    const SLONG CampaignSize = (CampaignIndex == 0) ? 1 : (CampaignIndex == 1) ? 5 : 10;
+    if (CampaignSize == 1) {
+        return MissionIndex;
+    }
+    const SLONG MissionInCampaign = (MissionIndex - CampaignStart + Direction + CampaignSize) % CampaignSize;
+    return CampaignStart + MissionInCampaign;
+}
+
+static CString GetNetworkCampaignName(SLONG MissionIndex) {
+    const SLONG TextId = 6026 + GetNetworkCampaignIndex(MissionIndex);
+    return StandardTexte.GetS(TOKEN_NEWGAME, TextId);
+}
 
 CString gHostIP = ".";
 
@@ -787,9 +825,10 @@ void NewGamePopup::RefreshKlackerField() {
         KlackerTafel.PrintAt(0, 2, NetworkSession);
 
         KlackerTafel.PrintAt(0, 4, StandardTexte.GetS(TOKEN_NEWGAME, 710 + Sim.bAllowCheating));
-        KlackerTafel.PrintAt(0, 6, "Mission:"); // StandardTexte.GetS(TOKEN_NEWGAME, 710 + Sim.bAllowCheating));
+        KlackerTafel.PrintAt(0, 6, StandardTexte.GetS(TOKEN_NEWGAME, 6030));
 
-        KlackerTafel.PrintAt(0, 7, MissionTypes[SessionMissionID].c_str());
+        KlackerTafel.PrintAt(0, 7, GetNetworkCampaignName(SessionMissionID));
+        KlackerTafel.PrintAt(0, 8, GetNetworkMissionName(SessionMissionID));
     } else if (PageNum == PAGE_TYPE::SETTINGS_CHOOSE_AIRPORT) // Heimatflughafen wählen
     {
         KlackerTafel.PrintAt(0, 0, StandardTexte.GetS(TOKEN_NEWGAME, 600)); // Heimatflughafen wählen
@@ -1201,7 +1240,7 @@ void NewGamePopup::OnPaint() {
                     SetMouseLook(CURSOR_HOT, 0, ROOM_TITLE, 1);
                 } else if (GridPos.IfIsWithin(1, 4, 24, 4)) {
                     SetMouseLook(CURSOR_HOT, 0, ROOM_TITLE, 1);
-                } else if (GridPos.IfIsWithin(1, 6, 24, 7)) {
+                } else if (GridPos.IfIsWithin(1, 7, 24, 8)) {
                     SetMouseLook(CURSOR_HOT, 0, ROOM_TITLE, 1);
                 }
             } else if (PageNum == PAGE_TYPE::MULTIPLAYER_PRE_SESSION) {
@@ -2057,12 +2096,12 @@ void NewGamePopup::OnLButtonDown(UINT nFlags, CPoint point) {
             else if (GridPos.IfIsWithin(1, 4, 16, 4)) {
                 Sim.bAllowCheating ^= 1;
                 RefreshKlackerField();
-            } else if (GridPos.IfIsWithin(1, 6, 24, 7)) {
-                SessionMissionID++;
-                if (SessionMissionID >= countof(MissionValues)) {
-                    SessionMissionID = 0;
-                }
-
+            } else if (GridPos.IfIsWithin(1, 7, 24, 7)) {
+                SessionMissionID = StepNetworkCampaign(SessionMissionID, 1);
+                Sim.Difficulty = MissionValues[SessionMissionID];
+                RefreshKlackerField();
+            } else if (GridPos.IfIsWithin(1, 8, 24, 8)) {
+                SessionMissionID = StepNetworkCampaignMission(SessionMissionID, 1);
                 Sim.Difficulty = MissionValues[SessionMissionID];
                 RefreshKlackerField();
             }
@@ -2148,12 +2187,12 @@ void NewGamePopup::OnRButtonDown(UINT /*nFlags*/, CPoint point) {
         SLONG Column = (gMousePosition.x - 128) / 16;
         XY GridPos = XY(Column, Line);
 
-        if (GridPos.IfIsWithin(1, 6, 24, 7)) {
-            SessionMissionID--;
-            if (SessionMissionID < 0) {
-                SessionMissionID = countof(MissionValues) - 1;
-            }
-
+        if (GridPos.IfIsWithin(1, 7, 24, 7)) {
+            SessionMissionID = StepNetworkCampaign(SessionMissionID, -1);
+            Sim.Difficulty = MissionValues[SessionMissionID];
+            RefreshKlackerField();
+        } else if (GridPos.IfIsWithin(1, 8, 24, 8)) {
+            SessionMissionID = StepNetworkCampaignMission(SessionMissionID, -1);
             Sim.Difficulty = MissionValues[SessionMissionID];
             RefreshKlackerField();
         }
