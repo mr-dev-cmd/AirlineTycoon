@@ -1667,7 +1667,7 @@
 >>0006002
   B::Earn $2.5 million
   E::Earn $2.5 million
-  F::Gagner 2,5 millions de dollars
+  F::Gagner 2,5 millions
   I::Earn $2.5 million
   N::Earn $2.5 million
   O::Earn $2.5 million
@@ -1707,7 +1707,7 @@
 >>0006006
   B::Rescue bankrupt airline
   E::Rescue bankrupt airline
-  F::Sauver une compagnie en faillite
+  F::Sauver une compagnie
   I::Rescue bankrupt airline
   N::Rescue bankrupt airline
   O::Rescue bankrupt airline
@@ -1903,3 +1903,54 @@
   O::The Tycoon
   S::The Tycoon
   D::DER TYCOON
+
+>NewG
+>>0006026
+  B::Free game
+  E::Free game
+  F::Jeu libre
+  I::Free game
+  N::Free game
+  O::Free game
+  S::Free game
+  D::Freies Spiel
+>NewG
+>>0006027
+  B::Airline Tycoon
+  E::Airline Tycoon
+  F::Airline Tycoon
+  I::Airline Tycoon
+  N::Airline Tycoon
+  O::Airline Tycoon
+  S::Airline Tycoon
+  D::Der Airline Tycoon
+>NewG
+>>0006028
+  B::First Class
+  E::First Class
+  F::First Class
+  I::First Class
+  N::First Class
+  O::First Class
+  S::First Class
+  D::First Class
+>NewG
+>>0006029
+  B::The Evolution
+  E::The Evolution
+  F::L'évolution
+  I::The Evolution
+  N::The Evolution
+  O::The Evolution
+  S::The Evolution
+  D::Die Evolution
+>NewG
+>>0006030
+  B::Mission:
+  E::Mission:
+  F::Mission :
+  I::Missione:
+  N::Missie:
+  O::Missão:
+  S::Misión:
+  D::Mission:
