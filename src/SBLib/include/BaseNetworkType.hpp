@@ -82,7 +82,6 @@ enum class SBProviderEnum {
     SBNETWORK_RAKNET_DIRECT_HOST,
     SBNETWORK_RAKNET_NAT_JOIN,
     SBNETWORK_RAKNET_NAT_HOST,
-    SBNETWORK_ENET,
 };
 
 enum SBCapabilitiesFlags {

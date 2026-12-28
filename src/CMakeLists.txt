@@ -195,7 +195,6 @@ target_link_libraries(AT PRIVATE
     SBLib
     libsmacker
     flic-lib
-    enet
     jansson
     SDL2::SDL2_ttf
     SDL2::SDL2_image

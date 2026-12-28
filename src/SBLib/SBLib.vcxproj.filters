@@ -22,9 +22,6 @@
     <ClCompile Include="source/Network.cpp">
       <Filter>Source Files\Network</Filter>
     </ClCompile>
-    <ClCompile Include="source\NetworkTypes\ENetNetwork.cpp">
-      <Filter>Source Files\Network</Filter>
-    </ClCompile>
     <ClCompile Include="libs\rooms-plugin\IntervalTimer.cpp">
       <Filter>Lib\room-plugin</Filter>
     </ClCompile>
@@ -75,9 +72,6 @@
       <Filter>Header Files\Network</Filter>
     </ClInclude>
     <ClInclude Include="include\RAKNetNetwork.hpp">
-      <Filter>Header Files\Network</Filter>
-    </ClInclude>
-    <ClInclude Include="include\ENetNetwork.hpp">
       <Filter>Header Files\Network</Filter>
     </ClInclude>
     <ClInclude Include="include\RAKNetRoomCallbacks.hpp">
